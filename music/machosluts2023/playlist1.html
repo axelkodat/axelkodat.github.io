@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>macho sluts — 31 August 2023</title>
+<style>
+body{margin:0;color:#000;background:white;font:16px Arial,Helvetica,sans-serif}
+main{width:min(619px,94%);margin:clamp(25px,6vw,64px) auto}
+header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.055em;margin:0}
+time{font-size:14px;color:#666}
+button,input{font:inherit;cursor:pointer;border:0;margin:0;padding:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid #398fff;outline-offset:-2px}
+.dock{position:sticky;top:0;z-index:2}
+.bar{background:black;color:white;height:40px;display:flex;align-items:center;padding:0 16px 0 10px}
+.bar button{width:32px;height:40px;display:grid;place-items:center}
+svg{width:20px;height:20px;fill:currentColor}
+input{appearance:none;width:50px;height:30px;--fill:80%;background:linear-gradient(to right,#ddd var(--fill),#333 var(--fill)) center/100% 8px no-repeat}
+#seek{flex:1;min-width:20px;margin:0 16px 0 10px;--fill:0%;background:linear-gradient(to right,#fff var(--fill),#4b4b4b var(--fill)) center/100% 10px no-repeat}
+input::-webkit-slider-thumb{appearance:none;width:1px;height:12px;background:transparent}
+input::-moz-range-thumb{border:0;background:transparent;width:1px}
+output{font:bold 11px Arial;white-space:nowrap;margin-right:5px;font-variant-numeric:tabular-nums}
+#list{font-size:.9rem;line-height:1.5}
+#list button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#ccc;padding:3px 5px;gap:10px}
+#list button:nth-child(even){background:#ddd}
+#list button{scroll-margin-top:110px}
+#list button:enabled:is(:hover,:focus-visible) span:first-child{
+ color:#FA3DB0;text-decoration:underline;text-underline-offset:2px
+}
+#list button[aria-current]{position:sticky;top:40px;z-index:1;color:white;background:black}
+#below{background:black;color:white;
+ font-size:.9rem;line-height:1.5;padding:3px 5px}
+#list span:last-child{color:#888;white-space:nowrap;font-variant-numeric:tabular-nums}
+#list button[aria-current] span:last-child{color:#aaa}
+#list button:disabled{cursor:default;color:#666}
+#notice:not(:empty){background:#222;color:white;padding:6px;font-size:14px}
+@media(max-width:520px){#list button{min-height:36px}.bar{padding:0 7px}#seek{margin:0 8px 0 4px}#vol{width:36px}time{font-size:13px}}
+footer{display:flex;justify-content:space-between;align-items:center;background:#000;color:#fff;padding:0 5px;height:36px;font-size:.9rem;font-weight:bold;font-variant-numeric:tabular-nums}
+</style>
+<main>
+<header><h1>macho sluts</h1><time datetime="2023-08-31">31 August 2023</time></header>
+<section aria-label="Playlist">
+<audio id="audio" preload="none"></audio>
+<div class="dock"><div class="bar">
+<button id="play" aria-label="Play"><svg viewBox="0 0 20 20"><path id="symbol" d="M5 2L18 10 5 18Z"/></svg></button>
+<input id="seek" aria-label="Seek" type="range" min="0" max="100" step=".01" value="0">
+<output id="clock" aria-live="off"></output>
+<button id="mute" aria-label="Mute"><svg viewBox="0 0 20 20"><path d="M1 7H5L10 2V18L5 13H1Z"/><path id="waves" stroke="white" fill="none" stroke-width="1.6" stroke-linecap="round" d="M13 6Q17 10 13 14M16 3Q22 10 16 17"/></svg></button>
+<input type="range" id="vol" aria-label="Volume" min="0" max="1" step=".01" value=".8">
+</div><div id="below" hidden></div>
+</div>
+<div id="notice" role="status"></div>
+<div id="list"></div>
+<footer><span>Total time</span><span id="total"></span></footer>
+</section></main>
+<script>
+// Resolve audio beside this file on GitHub Pages and from GitHub in the preview.
+const base=location.hostname==='axelkodat.github.io'?'./':"https://axelkodat.github.io/music/machosluts2023/";
+const tracks=[["Taras Bulba - Dance Of The Fisherman’s Wife", "08 Dance Of The Fisherman_s Wife.mp3", 311],
+["Grace Jones - She's Lost Control (Long Version)", "17 She's Lost Control (Long Version).mp3", 503],
+["African Head Charge - Off The Beaten Track", "03 African Head Charge - Off The Beaten Track.mp3", 304],
+["Yasuaki Shimizu - Ashita", "01 Ashita.mp3", 307],
+["Bongwater - Bullaby", "1-17 Bullaby.mp3", 192],
+["Portishead - Strangers", "03 Strangers.mp3", 238],
+["Portishead - Over", "05 Over.mp3", 241],
+["Cluster - Caramel", "02 Caramel.mp3", 189],
+["Vladislav Delay - Notke", "Notke.mp3", 1000],
+["De Ambassade - Wat Voel Je Nou", "01 Wat Voel Je Nou.mp3", 198],
+["LA-4A - Illusionist", "03 Illusionist.mp3", 369],
+["Public Image Ltd. - Banging the Door", "07 Banging the Door.m4a", 290],
+["Demdike Stare - Animal Style", "filetranche2/1-02 Animal Style.mp3", 429],
+["Neneh Cherry - Spit Three Times", "filetranche2/04 Spit Three Times.mp3", 260],
+["Tammy Lakkis - Moon Rock", "filetranche2/02 Moon Rock.mp3", 325],
+["Klein - Claim It", "filetranche2/02 Claim It.mp3", 391],
+["V/Vm - lady in red (djwm club edit)", "filetranche2/v_vm - lady in red (djwm club edit).wav", 256],
+["Aby Ngana Diop - Michael Ozone's Liital Rhythm", "filetranche2/03 Michael Ozone's Liital Rhythm.mp3", 224],
+["Gazelle Twin - Human Touch", "filetranche2/10 Human Touch.mp3", 241],
+["Om Unit - Rubberneck", "filetranche2/04 Rubberneck.mp3", 194],
+["Yeah Yeah Yeahs - Down Boy", "filetranche2/02 Down Boy.mp3", 236],
+["Cloud Nothings - No Future / No Past", "filetranche2/01 No Future _ No Past.m4a", 281],
+["Dalibor Cruz - Tensión", "filetranche2/08 Tension.mp3", 0],
+["Björk - Army of Me", "filetranche2/01 Army of Me.m4a", 234],
+["Los Pashminas - Turtle Haze Convolution (Tassilo Vanhofen Remix)", "filetranche3/05 Turtle Haze Convolution (Tassilo Vanhofen Remix).mp3", 311],
+["Job Sifre - We Are Monsters", "filetranche3/04 We Are Monsters.mp3", 385],
+["Arandel - Bodyline (Eris Drew Jeep Beets Lullaby Mix)", "filetranche3/04 Bodyline (Eris Drew Jeep Beets Lullaby Mix).mp3", 398],
+["Trio Balkana - La La La", "filetranche3/07 Trio Balkana - La La La.mp3", 336],
+["Scream + Dance - In Rhythm (12\" Mix)", "filetranche3/01 In Rhythm (12_ Mix).mp3", 425],
+["Funkstörung - Try Dried Frogs", "filetranche3/03 Try Dried Frogs.mp3", 296],
+["Violent Quand On Aime - Smash The State", "filetranche3/09 B4 - Violent Quand On Aime - Smash The State.mp3", 214],
+["Kelis - I Want Your Love", "filetranche3/10 I Want Your Love.m4a", 254],
+["Blawan - No Rabbit No Life", "filetranche3/05 No Rabbit No Life.mp3", 232],
+["Albino Sound - Abomination (w/ Sayaka Botanic)", "filetranche3/02 Abomination (w_ Sayaka Botanic).mp3", 372],
+["Sarah McLachlan - Fear (LunaSol remix)", "filetranche3/01 Fear (Lunasol Mix).mp3", 441],
+["Brian Eno & David Byrne - Regiment", "filetranche3/03 Regiment.mp3", 251],
+["Tommi Stumpff - Helden Sterben Nie Allein", "filetranche3/1-02 Helden Sterben Nie Allein.mp3", 224],
+["Produkt - Trap.Core", "filetranche3/02 Trap.Core.mp3", 712],
+["The Fall - Blindness", "filetranche3/07 Blindness.mp3", 445],
+["Gina X Performance - Kaddish", "filetranche3/08 Kaddish.mp3", 287],
+["Groove Corporation - Merciless (Lionrock Remix)", "filetranche3/2-10 Merciless (Lionrock Remix).mp3", 348],
+["In Aeternam Vale - Metal", "filetranche3/05 Metal.mp3", 338],
+["Lee Douglas - OKI", "filetranche3/02 OKI.mp3", 301],
+["Moby - Every Time You Touch Me (Tabernacle Remix)", "filetranche3/1-14 Every Time You Touch Me (Tabernacle Remix).mp3", 427],
+["I.F. - Kisy Loa", "filetranche3/1-03 Kisy Loa.mp3", 882],
+["Material - Don't Lose Control (Dance Version)", "filetranche3/09 Don't Lose Control (Dance Version).mp3", 260],
+["Ital - Doesn't Matter (If You Love Him)", "filetranche3/01 Doesn't Matter (If You Love Him).mp3", 472],
+["Golden Teacher - Shatter (Version)", "filetranche3/05 Shatter (Version).mp3", 295],
+["Emeka Ogboh - No Counterfeit", "filetranche3/05 No Counterfeit.mp3", 406],
+["David Morley - Dodecaphonic", "filetranche3/07 Dodecaphonic.mp3", 502],
+["Witch 'n' Monk featuring Nicolas Stocker - Escarbando", "filetranche3/01 Escarbando.mp3", 291],
+["Steve Miller Band - Macho City", "filetranche3/12 Macho City.mp3", 984],
+["Portishead - Machine Gun", "filetranche3/08 Machine Gun.m4a", 283],
+["Soul Oddity - Cruxx", "filetranche3/09 Cruxx.m4a", 423],
+["Box 5ive - Silicate", "filetranche3/01 Silicate.mp3", 396],
+["Gombeen & Doygen - 7,000 Years", "filetranche3/7,000 Years.mp3", 510],
+["Persher - Face To Face Cloth", "filetranche4/05 Face To Face Cloth.mp3", 192],
+["Makeness - Get Tae", "filetranche4/03 Get Tae.mp3", 356],
+["Atom™ - Phreak/Acid On", "filetranche4/04 Phreak_Acid On.mp3", 356],
+["Jody Watley - Real Love (12' Extended Version)", "filetranche4/13 Real Love (12' Extended Version).mp3", 426],
+["Cabaret Voltaire - Do Right", "filetranche4/01 Do Right.mp3", 404],
+["Danton's Voice - Yoshua", "filetranche4/08 Danton's Voice - Yoshua.mp3", 336],
+["Rayna - Broken Promises (12\" Brilliant Mix)", "filetranche4/rayna - broken promises (12_ brilliant mix).wav", 402],
+["Fats Comet - Dub Storm", "filetranche4/16 Fats Comet - Dub Storm.mp3", 517],
+["Phase Fatale - Binding By Oath", "filetranche4/02 Binding By Oath.m4a", 367],
+["Smersh - M Appeal (Parrish Smith Remix)", "filetranche4/03 M Appeal (Parrish Smith Remix).mp3", 392],
+["Crown Heights Affair - Music is the World", "filetranche4/crown heights affair - music is the world.wav", 197],
+["Andrew Kitchen - Attack Of The Boogie (TZ & Hersh Edit)", "filetranche4/01 Attack Of The Boogie (TZ & Hersh Edit).mp3", 404],
+["Skatt Bros. - Walk the Night (12\")", "filetranche4/3-07 Walk The Night (12'' Single).mp3", 327],
+["Evelyn \"Champagne\" King - Just for the Night (Remastered)", "filetranche4/04 Just for the Night (Remastered).mp3", 287],
+["DJ Who - PB4UGO2BED", "filetranche4/02 PB4UGO2BED.mp3", 446],
+["Merlin Nova - oooooeeeeeyeah!", "filetranche4/11 oooooeeeeeyeah!.mp3", 605],
+["Hypp & Krimson - Torsion", "filetranche4/01 Torsion.mp3", 268],
+["Brisker & Magitman feat. Electra - Feel Me (James Harcourt Twisted Mix)", "filetranche4/Feel Me (James Harcourt Twisted Mix).mp3", 463],
+["Susumu Yokota - Spinner", "filetranche4/09 Spinner.mp3", 346],
+["Musique - Keep On Jumpin' (remix)", "filetranche4/06 Keep On Jumpin' (remix).mp3", 423],
+["Lee Douglas - STRUT", "filetranche4/03 STRUT.mp3", 527],
+["Orchestre Tout Puissant Marcel Duchamp - Beginning", "filetranche4/08 Beginning.mp3", 343],
+["Jesu - Walk on Water", "filetranche4/05 Walk on Water.mp3", 684],
+["Issam Hajali - Ana Damir El Motakallim", "filetranche4/01 Ana Damir El Motakallim.mp3", 702],
+["Chemise - She Can't Love You", "filetranche4/She Can't Love You.mp3", 327]];
+const el=id=>document.getElementById(id);
+const a=el('audio'),play=el('play'),seek=el('seek'),vol=el('vol'),mute=el('mute');
+const pad=n=>String(n).padStart(2,'0');
+function clock(t,long=false){
+ const m=Math.floor(t/60),s=pad(Math.floor(t%60));
+ return long? pad(Math.floor(m/60))+':'+pad(m%60)+':'+s : pad(m)+':'+s;
+}
+function updateTotal(){
+ el('total').textContent=clock(tracks.reduce((sum,track)=>sum+track[2],0),true);
+}
+updateTotal();
+let current=0,pending=0,failures=0,timer;
+const rows=tracks.map(([title,file,d],i)=>{
+ const row=document.createElement('button');
+ const name=document.createElement('span'),length=document.createElement('span');
+ name.textContent=title;
+ length.textContent=d?clock(d):'unavailable';
+ row.disabled=!d;
+ row.append(name,length);el('list').append(row);
+ row.onclick=()=>{failures=0;i===current?toggle():select(i,true)};
+ return row;
+});
+// The selected row sticks directly under the controls as it scrolls up.
+// If the listener scrolls back above it, show its title while it is offscreen.
+const below=el('below');
+const observer=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.target===rows[current])below.hidden=entry.isIntersecting || entry.boundingClientRect.top<=40;
+ }
+});
+function draw(){
+ const t=pending||a.currentTime||0,d=tracks[current][2];
+ seek.max=d;seek.value=t;
+ seek.style.setProperty('--fill',100*t/d+'%');
+ seek.setAttribute('aria-valuetext',clock(t)+' of '+clock(d));
+ el('clock').textContent=clock(t)+' | '+clock(d);
+}
+function state(){
+ play.setAttribute('aria-label',a.paused?'Play':'Pause');
+ el('symbol').setAttribute('d',a.paused?'M5 2L18 10 5 18Z':'M4 3H8V17H4ZM12 3H16V17H12Z');
+}
+function start(){
+ a.play().catch(e=>{if(e.name==='NotAllowedError')el('notice').textContent='Press play to resume.'});
+}
+function toggle(){
+ clearTimeout(timer);el('notice').textContent='';
+ if(a.error)select(current,true);
+ else if(a.paused)start();else a.pause();
+}
+function select(i,run){
+ clearTimeout(timer);el('notice').textContent='';
+ observer.disconnect();below.hidden=true;
+ rows[current].removeAttribute('aria-current');
+ current=i;pending=0;
+ rows[i].setAttribute('aria-current','true');
+ below.textContent=rows[i].firstChild.textContent;observer.observe(rows[i]);
+ a.src=base+tracks[i][1].split('/').map(encodeURIComponent).join('/');
+ draw();state();if(run)start();
+}
+function next(){
+ let i=current;do{i=(i+1)%tracks.length}while(rows[i].disabled);
+ select(i,true);
+}
+play.onclick=toggle;
+a.onplay=a.onpause=state;
+a.onplaying=()=>{failures=0;el('notice').textContent=''};
+a.ontimeupdate=draw;
+a.onended=next;
+a.onerror=()=>{
+ state();el('notice').textContent='Unable to load '+tracks[current][0]+'.';
+ if(++failures<3)timer=setTimeout(next,1600);
+};
+a.onloadedmetadata=()=>{
+ if(Number.isFinite(a.duration)&&a.duration>0){
+ tracks[current][2]=Math.round(a.duration);
+ rows[current].lastChild.textContent=clock(tracks[current][2]);
+ updateTotal();
+ }
+ if(pending){a.currentTime=pending;pending=0}draw();
+};
+seek.oninput=()=>{if(a.readyState)a.currentTime=+seek.value;else pending=+seek.value;draw()};
+function volume(){
+ const v=a.muted?0:a.volume;
+ vol.value=v;vol.style.setProperty('--fill',v*100+'%');
+ mute.setAttribute('aria-label',v?'Mute':'Unmute');
+ el('waves').setAttribute('d',v?'M13 6Q17 10 13 14M16 3Q22 10 16 17':'M13 7L19 13M19 7L13 13');
+}
+mute.onclick=()=>{if(!a.volume){a.volume=.8;a.muted=false}else a.muted=!a.muted;volume()};
+vol.oninput=()=>{a.muted=false;a.volume=+vol.value;volume()};
+a.volume=.8;volume();select(0,false);
+</script></html>
